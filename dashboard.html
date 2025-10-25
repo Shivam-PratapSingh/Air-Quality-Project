@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dashboard – AirQualityX</title>
+
+  <!-- Bootstrap & Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="styles.css" />
+  
+  <style>
+    .stat-card { transition: transform 0.2s; cursor: pointer; }
+    .stat-card:hover { transform: translateY(-5px); }
+    .trend-up { color: #dc3545; }
+    .trend-down { color: #28a745; }
+    .comparison-bar { height: 25px; border-radius: 5px; transition: width 0.3s; }
+    .mini-chart { height: 60px; }
+    .badge-custom { padding: 0.5rem 1rem; border-radius: 20px; }
+    .export-btn { position: fixed; bottom: 20px; right: 20px; z-index: 1000; }
+  </style>
+</head>
+<body>
+  <div class="d-flex" id="app-root">
+    <!-- SIDEBAR -->
+    <aside class="sidebar card-glass p-3" id="sidebar" aria-label="Sidebar Navigation">
+      <div class="sidebar-brand mb-4 text-center">
+        <a href="index.html" class="d-inline-flex align-items-center gap-2 text-decoration-none">
+          <i class="fa-solid fa-wind fa-lg"></i>
+          <span class="brand-text">AirQuality<span class="accent">X</span></span>
+        </a>
+      </div>
+
+      <nav class="nav flex-column gap-2" role="navigation" aria-label="Main Navigation">
+        <a class="nav-link active" href="#" data-page="overview" role="button">
+          <i class="fa-solid fa-house me-2"></i>Overview
+        </a>
+        <a class="nav-link" href="#" data-page="analytics" role="button">
+          <i class="fa-solid fa-chart-pie me-2"></i>Analytics
+        </a>
+        <a class="nav-link" href="#" data-page="compare" role="button">
+          <i class="fa-solid fa-arrows-left-right me-2"></i>Compare Cities
+        </a>
+        <a class="nav-link" href="#" data-page="explorer" role="button">
+          <i class="fa-solid fa-magnifying-glass-chart me-2"></i>Data Explorer
+        </a>
+        <a class="nav-link" href="#" data-page="model" role="button">
+          <i class="fa-solid fa-brain me-2"></i>ML Prediction
+        </a>
+        <a class="nav-link" href="#" data-page="forecast" role="button">
+          <i class="fa-solid fa-crystal-ball me-2"></i>Batch Forecast
+        </a>
+        <a class="nav-link" href="#" data-page="about" role="button">
+          <i class="fa-solid fa-circle-info me-2"></i>About
+        </a>
+      </nav>
+
+      <div class="mt-auto text-center">
+        <button id="logout-btn" class="btn btn-sm btn-outline-danger mt-3" type="button">Logout</button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="flex-fill" style="min-height:100vh;">
+      <!-- TOPBAR -->
+      <header class="topbar d-flex align-items-center justify-content-between px-4" style="position:sticky;top:0;z-index:50;">
+        <div class="d-flex align-items-center gap-3">
+          <button id="sidebar-toggle" class="btn btn-icon btn-light" type="button" aria-label="Toggle Sidebar">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <h4 class="mb-0">Dashboard</h4>
+        </div>
+
+        <div class="d-flex align-items-center gap-3">
+          <div class="me-2 text-muted small">Signed in as <strong id="signed-user">demo@aqx.io</strong></div>
+          <button id="dark-mode-toggle-2" class="btn btn-icon btn-light" type="button" aria-label="Toggle Dark Mode">
+            <i class="fa-solid fa-moon"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- MAIN SECTIONS -->
+      <main style="padding:24px;">
+        <!-- ============ OVERVIEW PAGE ============ -->
+        <section id="page-overview" class="page">
+          <div class="row g-3 mb-3">
+            <div class="col-md-3">
+              <div class="card card-glass p-3 kpi-card stat-card">
+                <small class="text-muted">Total records</small>
+                <h3 id="kpi-records">6,480</h3>
+                <small class="text-muted"><i class="fa-solid fa-database me-1"></i>Data points</small>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="card card-glass p-3 kpi-card stat-card">
+                <small class="text-muted">Average PM2.5</small>
+                <h3 id="kpi-avg">--</h3>
+                <small class="text-muted"><i class="fa-solid fa-wind me-1"></i>µg/m³</small>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="card card-glass p-3 kpi-card stat-card">
+                <small class="text-muted">Trend</small>
+                <h3 id="kpi-trend">--</h3>
+                <small id="kpi-trend-text" class="text-muted">--</small>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="card card-glass p-3 kpi-card stat-card">
+                <small class="text-muted">Model Accuracy</small>
+                <h3 id="kpi-accuracy">--</h3>
+                <small class="text-muted"><i class="fa-solid fa-check-circle me-1"></i>R² Score</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-lg-8">
+              <div class="card card-glass p-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <h5 class="mb-0">PM2.5 – Time Series</h5>
+                  <div class="small text-muted">
+                    <span id="filter-status"></span>
+                    <i class="fa-solid fa-chart-line ms-2"></i>
+                  </div>
+                </div>
+                <div style="position: relative; height: 350px; width: 100%;">
+                  <canvas id="chart-timeseries" style="max-height: 350px !important;" aria-label="PM2.5 time series"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-4">
+              <div class="card card-glass p-3 mb-3">
+                <h6><i class="fa-solid fa-trophy me-2"></i>Top Cities (Highest PM2.5)</h6>
+                <ul class="list-unstyled small mt-2" id="top-cities">
+                  <li>Loading...</li>
+                </ul>
+              </div>
+
+              <div class="card card-glass p-3">
+                <h6 class="mb-3">
+                  <i class="fa-solid fa-filter me-1"></i>
+                  Chart Filters
+                </h6>
+                <div class="mt-2">
+                  <label for="city-select" class="form-label small">
+                    <i class="fa-solid fa-city me-1"></i>City
+                  </label>
+                  <select id="city-select" class="form-select form-select-sm mb-3">
+                    <option value="all">All cities (top 5)</option>
+                  </select>
+
+                  <label for="date-range" class="form-label small">
+                    <i class="fa-solid fa-calendar me-1"></i>Year or Range
+                  </label>
+                  <input id="date-range" class="form-control form-control-sm mb-2" placeholder="e.g., 2020 or 2020-2023">
+                  <small class="text-muted d-block mb-3">Format: YYYY or YYYY-YYYY</small>
+
+                  <button id="apply-filters" class="btn btn-sm btn-primary w-100" type="button">
+                    <i class="fa-solid fa-filter me-1"></i>Apply Filters
+                  </button>
+                  <button id="reset-filters" class="btn btn-sm btn-outline-secondary w-100 mt-2" type="button">
+                    <i class="fa-solid fa-rotate-left me-1"></i>Reset
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ ANALYTICS PAGE ============ -->
+        <section id="page-analytics" class="page" style="display:none;">
+          <h4 class="mb-3"><i class="fa-solid fa-chart-pie me-2"></i>Statistical Analytics</h4>
+          
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <div class="card card-glass p-3">
+                <h6><i class="fa-solid fa-calculator me-2"></i>Descriptive Statistics</h6>
+                <table class="table table-sm small mt-2">
+                  <tbody id="stats-table">
+                    <tr><td>Mean</td><td id="stat-mean">--</td></tr>
+                    <tr><td>Median</td><td id="stat-median">--</td></tr>
+                    <tr><td>Std Dev</td><td id="stat-std">--</td></tr>
+                    <tr><td>Min</td><td id="stat-min">--</td></tr>
+                    <tr><td>Max</td><td id="stat-max">--</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="card card-glass p-3">
+                <h6><i class="fa-solid fa-arrow-trend-up me-2"></i>Trend Analysis</h6>
+                <div id="trend-info" class="mt-2">
+                  <p class="small mb-2">
+                    <strong>Overall Trend:</strong> <span id="trend-direction">--</span>
+                  </p>
+                  <p class="small mb-2">
+                    <strong>Yearly Change:</strong> <span id="trend-change">--</span>
+                  </p>
+                  <p class="small mb-0">
+                    <strong>Trend Strength:</strong> <span id="trend-strength">--</span>
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="card card-glass p-3">
+                <h6><i class="fa-solid fa-calendar-alt me-2"></i>Seasonality</h6>
+                <div id="seasonality-info" class="mt-2">
+                  <p class="small mb-2">
+                    <strong>Peak Month:</strong> <span id="peak-month">--</span>
+                  </p>
+                  <p class="small mb-0">
+                    <strong>Low Month:</strong> <span id="low-month">--</span>
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-lg-6">
+              <div class="card card-glass p-3">
+                <h6><i class="fa-solid fa-chart-bar me-2"></i>Monthly Seasonality</h6>
+                <canvas id="chart-seasonality" height="200"></canvas>
+              </div>
+            </div>
+
+            <div class="col-lg-6">
+              <div class="card card-glass p-3">
+                <h6><i class="fa-solid fa-chart-line me-2"></i>Yearly Trend</h6>
+                <canvas id="chart-yearly-trend" height="200"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ COMPARE PAGE ============ -->
+        <section id="page-compare" class="page" style="display:none;">
+          <h4 class="mb-3"><i class="fa-solid fa-arrows-left-right me-2"></i>Compare Cities</h4>
+          
+          <div class="row g-3">
+            <div class="col-lg-4">
+              <div class="card card-glass p-3">
+                <h6>Select Cities to Compare</h6>
+                <div id="compare-city-checkboxes" class="mt-3">
+                  <!-- Dynamically populated -->
+                </div>
+                <button id="compare-btn" class="btn btn-primary w-100 mt-3" type="button">
+                  <i class="fa-solid fa-chart-column me-2"></i>Compare Selected
+                </button>
+              </div>
+            </div>
+
+            <div class="col-lg-8">
+              <div class="card card-glass p-3">
+                <h6><i class="fa-solid fa-chart-column me-2"></i>Comparison Results</h6>
+                <div id="comparison-results" class="mt-3">
+                  <p class="text-muted text-center">Select at least 2 cities to compare</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ EXPLORER PAGE ============ -->
+        <section id="page-explorer" class="page" style="display:none;">
+          <div class="card card-glass p-3">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div>
+                <h5 class="mb-0">
+                  <i class="fa-solid fa-database me-2"></i>Data Explorer
+                </h5>
+                <p class="small text-muted mb-0">Upload and view dataset details for ML analysis.</p>
+              </div>
+              <div class="text-end small"><span id="dataset-info" class="text-muted"></span></div>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-lg-4">
+                <label class="form-label small" for="csv-file">
+                  <i class="fa-solid fa-file-csv me-1"></i>Upload CSV
+                </label>
+                <input id="csv-file" type="file" accept=".csv" class="form-control form-control-sm mb-2" />
+                <button id="upload-csv-btn" class="btn btn-sm btn-primary w-100" type="button">
+                  <i class="fa-solid fa-upload me-1"></i>Upload & Analyze
+                </button>
+
+                <div id="upload-status" class="mt-3 small text-muted"></div>
+
+                <div class="mt-3">
+                  <label class="form-label small" for="preview-rows">Preview rows</label>
+                  <select id="preview-rows" class="form-select form-select-sm">
+                    <option value="5">5 rows</option>
+                    <option value="10" selected>10 rows</option>
+                    <option value="20">20 rows</option>
+                    <option value="50">50 rows</option>
+                  </select>
+                  <button id="refresh-preview" class="btn btn-sm btn-outline-secondary mt-2 w-100" type="button">
+                    <i class="fa-solid fa-refresh me-1"></i>Refresh Preview
+                  </button>
+                </div>
+
+                <div class="mt-3 p-2 bg-light rounded">
+                  <small class="text-muted">
+                    <strong>Tip:</strong> Upload a CSV with columns for City, Date, and pollutant values (PM2.5, NO2, etc.)
+                  </small>
+                </div>
+              </div>
+
+              <div class="col-lg-8">
+                <div class="table-responsive" style="max-height: 500px;">
+                  <table class="table table-sm table-hover" id="preview-table">
+                    <thead id="preview-head" class="sticky-top"></thead>
+                    <tbody id="preview-body"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ MODEL PAGE ============ -->
+        <section id="page-model" class="page" style="display:none;">
+          <div class="row g-3">
+            <div class="col-lg-7">
+              <div class="card card-glass p-3">
+                <h5>
+                  <i class="fa-solid fa-brain me-2"></i>ML Prediction
+                </h5>
+                <p class="small text-muted">Predict pollutant levels using the trained ML model.</p>
+
+                <form id="predict-form" class="row g-2">
+                  <div class="col-md-6">
+                    <label class="form-label small" for="predict-city">
+                      <i class="fa-solid fa-map-marker-alt me-1"></i>City
+                    </label>
+                    <select id="predict-city" class="form-select form-select-sm">
+                      <option>New Delhi</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small" for="predict-date">
+                      <i class="fa-solid fa-calendar-days me-1"></i>Date (YYYY-MM)
+                    </label>
+                    <input id="predict-date" class="form-control form-control-sm" placeholder="2025-11" value="2025-11">
+                  </div>
+
+                  <div class="col-12 d-grid mt-3">
+                    <button type="submit" class="btn btn-primary">
+                      <i class="fa-solid fa-wand-magic-sparkles me-2"></i>Run Prediction
+                    </button>
+                  </div>
+                </form>
+
+                <div id="prediction-output" class="mt-3" style="display:none;">
+                  <div class="alert alert-info small mb-2">
+                    <i class="fa-solid fa-chart-line me-1"></i>
+                    Predicted PM2.5 for <strong id="pred-city-name"></strong> on <strong id="pred-date"></strong>:
+                  </div>
+                  <div class="d-flex align-items-baseline gap-2">
+                    <h3 id="pred-value" class="mb-0">— µg/m³</h3>
+                  </div>
+                  <small class="text-muted d-block mb-2">
+                    <i class="fa-solid fa-chart-pie me-1"></i>
+                    Confidence: <span id="pred-confidence">—</span>
+                  </small>
+                  <small class="text-muted" id="pred-interval">
+                    Prediction interval: --
+                  </small>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-5">
+              <div class="card card-glass p-3 mb-3">
+                <h6>
+                  <i class="fa-solid fa-info-circle me-2"></i>Model Info
+                </h6>
+                <p class="small text-muted">Model: Gradient Boosting trained on uploaded air quality data.</p>
+                <ul class="small mb-0">
+                  <li><i class="fa-solid fa-check-circle text-success me-1"></i>Auto-trained on CSV upload</li>
+                  <li><i class="fa-solid fa-cogs me-1"></i>Features: Date, City, Temporal patterns</li>
+                  <li><i class="fa-solid fa-chart-bar me-1"></i>Enhanced with cyclical encoding</li>
+                  <li><i class="fa-solid fa-robot me-1"></i>150 estimators for better accuracy</li>
+                </ul>
+                
+                <div class="mt-3" id="model-metrics" style="display:none;">
+                  <h6 class="small">Performance Metrics:</h6>
+                  <div class="progress mb-2" style="height: 20px;">
+                    <div id="r2-progress" class="progress-bar bg-success" role="progressbar" style="width: 0%">
+                      R²: <span id="r2-value">0.0</span>
+                    </div>
+                  </div>
+                  <p class="small mb-1"><strong>MAE:</strong> <span id="mae-value">--</span> µg/m³</p>
+                  <p class="small mb-0"><strong>RMSE:</strong> <span id="rmse-value">--</span> µg/m³</p>
+                </div>
+              </div>
+
+              <div class="card card-glass p-3">
+                <h6>
+                  <i class="fa-solid fa-lightbulb me-2"></i>How It Works
+                </h6>
+                <ol class="small mb-0">
+                  <li>Upload your air quality dataset in the Data Explorer</li>
+                  <li>The system automatically trains an ML model</li>
+                  <li>Enter a city and future date to get predictions</li>
+                  <li>View confidence intervals and model accuracy</li>
+                  <li>Use batch forecast for long-term planning</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ FORECAST PAGE ============ -->
+        <section id="page-forecast" class="page" style="display:none;">
+          <h4 class="mb-3"><i class="fa-solid fa-crystal-ball me-2"></i>Batch Forecast</h4>
+          
+          <div class="row g-3">
+            <div class="col-lg-4">
+              <div class="card card-glass p-3">
+                <h6>Forecast Settings</h6>
+                
+                <div class="mt-3">
+                  <label class="form-label small" for="forecast-city">
+                    <i class="fa-solid fa-city me-1"></i>Select City
+                  </label>
+                  <select id="forecast-city" class="form-select form-select-sm mb-3">
+                    <option>New Delhi</option>
+                  </select>
+                  
+                  <label class="form-label small" for="forecast-months">
+                    <i class="fa-solid fa-calendar-days me-1"></i>Forecast Period (months)
+                  </label>
+                  <input id="forecast-months" type="number" class="form-control form-control-sm mb-3" value="6" min="1" max="24">
+                  
+                  <button id="forecast-btn" class="btn btn-primary w-100" type="button">
+                    <i class="fa-solid fa-rocket me-2"></i>Generate Forecast
+                  </button>
+                </div>
+                
+                <div class="mt-3 p-2 bg-light rounded">
+                  <small class="text-muted">
+                    <i class="fa-solid fa-info-circle me-1"></i>
+                    Generate predictions for multiple future months at once
+                  </small>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-8">
+              <div class="card card-glass p-3">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h6 class="mb-0"><i class="fa-solid fa-chart-area me-2"></i>Forecast Results</h6>
+                  <button id="export-forecast-btn" class="btn btn-sm btn-outline-primary" style="display:none;">
+                    <i class="fa-solid fa-download me-1"></i>Export
+                  </button>
+                </div>
+                <canvas id="chart-forecast" height="250"></canvas>
+                
+                <div id="forecast-table-container" class="mt-3" style="display:none;">
+                  <h6 class="small">Detailed Predictions:</h6>
+                  <div class="table-responsive" style="max-height: 300px;">
+                    <table class="table table-sm table-hover">
+                      <thead class="sticky-top">
+                        <tr>
+                          <th>Date</th>
+                          <th>Predicted Value</th>
+                          <th>Status</th>
+                        </tr>
+                      </thead>
+                      <tbody id="forecast-table-body">
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ ABOUT PAGE ============ -->
+        <section id="page-about" class="page" style="display:none;">
+          <div class="card card-glass p-4">
+            <h5 class="mb-3">
+              <i class="fa-solid fa-info-circle me-2"></i>About This Project
+            </h5>
+            <p class="mb-3">
+              AirQualityX is an advanced interactive dashboard built with HTML, CSS, JavaScript, and a Python (Flask) backend.
+              It enables comprehensive data exploration, visualization, statistical analysis, and ML-based pollutant predictions.
+            </p>
+            
+            <h6 class="mt-4 mb-2">
+              <i class="fa-solid fa-star me-2"></i>Key Features
+            </h6>
+            <ul class="mb-3">
+              <li><strong>Interactive Charts:</strong> Visualize air quality trends with dynamic filtering</li>
+              <li><strong>Statistical Analytics:</strong> Comprehensive descriptive statistics and trend analysis</li>
+              <li><strong>City Comparison:</strong> Compare multiple cities side-by-side</li>
+              <li><strong>ML Predictions:</strong> Gradient Boosting models with confidence intervals</li>
+              <li><strong>Batch Forecasting:</strong> Generate multi-month predictions</li>
+              <li><strong>Data Export:</strong> Export filtered data and forecasts</li>
+            </ul>
+
+            <h6 class="mt-4 mb-2">
+              <i class="fa-solid fa-code me-2"></i>Technology Stack
+            </h6>
+            <ul class="mb-3">
+              <li><strong>Frontend:</strong> HTML5, CSS3, JavaScript, Bootstrap 5, Chart.js</li>
+              <li><strong>Backend:</strong> Python Flask, Pandas, Scikit-learn, SciPy</li>
+              <li><strong>ML Models:</strong> Gradient Boosting with cyclical encoding</li>
+              <li><strong>Analytics:</strong> Statistical analysis, trend detection, seasonality</li>
+            </ul>
+
+            <h6 class="mt-4 mb-2">
+              <i class="fa-solid fa-rocket me-2"></i>New in This Version
+            </h6>
+            <ul class="mb-0">
+              <li>Enhanced ML model with cyclical time encoding</li>
+              <li>Statistical analytics dashboard</li>
+              <li>City comparison tool</li>
+              <li>Batch forecasting capability</li>
+              <li>Prediction intervals for uncertainty quantification</li>
+              <li>Data export functionality</li>
+              <li>Improved model metrics display</li>
+            </ul>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Export Button (Floating) -->
+  <button id="floating-export-btn" class="btn btn-primary export-btn shadow" style="display:none;">
+    <i class="fa-solid fa-download me-2"></i>Export Data
+  </button>
+
+  <!-- SCRIPTS -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="scripts.js"></script>
+</body>
+</html>

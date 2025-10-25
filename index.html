@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AirQualityX – Home</title>
+
+  <!-- Bootstrap & Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+
+  <!-- App styles -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- NAV -->
+  <nav class="navbar navbar-expand-lg py-3">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="index.html">
+        <i class="fa-solid fa-wind"></i>
+        <span class="brand-text">AirQuality<span class="accent">X</span></span>
+      </a>
+
+      <div class="ms-auto d-flex align-items-center gap-2">
+        <a class="btn btn-sm btn-outline-primary" href="login.html"><i class="fa-solid fa-right-to-bracket me-1"></i> Login</a>
+        <a class="btn btn-sm btn-primary" href="register.html"><i class="fa-solid fa-user-plus me-1"></i> Register</a>
+        <button id="dark-mode-toggle" class="btn btn-icon btn-light ms-2" title="Toggle dark mode">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero hero-gradient text-center py-5">
+    <div class="container hero-inner">
+      <h1 class="display-4 mb-3">Urban Air Quality <span class="accent">Analytics</span></h1>
+      <p class="lead mb-4">Explore global air quality data with interactive charts, ML predictions and city-level insights.</p>
+
+      <div class="d-flex justify-content-center gap-3">
+        <a class="btn btn-lg btn-primary" href="dashboard.html"><i class="fa-solid fa-chart-line me-2"></i> Open Dashboard</a>
+        <a class="btn btn-lg btn-outline-primary" href="#features"><i class="fa-solid fa-info-circle me-2"></i> Features</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- FEATURES -->
+  <main class="py-5">
+    <section id="features" class="container">
+      <h2 class="section-title text-center mb-4">Platform Features</h2>
+
+      <div class="row g-4">
+        <div class="col-md-4">
+          <article class="card-glass p-4 h-100">
+            <div class="d-flex align-items-center mb-3">
+              <div class="icon-circle"><i class="fa-solid fa-chart-area"></i></div>
+              <h5 class="mb-0 ms-3">Interactive Visualizations</h5>
+            </div>
+            <p class="small">Dynamic charts, zoom/pan and filters for PM2.5 and NO₂ trends across cities and time.</p>
+          </article>
+        </div>
+        <div class="col-md-4">
+          <article class="card-glass p-4 h-100">
+            <div class="d-flex align-items-center mb-3">
+              <div class="icon-circle"><i class="fa-solid fa-brain"></i></div>
+              <h5 class="mb-0 ms-3">ML Forecasting</h5>
+            </div>
+            <p class="small">Model-powered predictions with confidence intervals and simple explainability in the dashboard.</p>
+          </article>
+        </div>
+        <div class="col-md-4">
+          <article class="card-glass p-4 h-100">
+            <div class="d-flex align-items-center mb-3">
+              <div class="icon-circle"><i class="fa-solid fa-globe"></i></div>
+              <h5 class="mb-0 ms-3">Global Coverage</h5>
+            </div>
+            <p class="small">Data aggregated from 20 major cities with quality flags and metadata.</p>
+          </article>
+        </div>
+      </div>
+
+      <div class="mt-5 text-center">
+        <a href="dashboard.html" class="btn btn-lg btn-primary me-2">Launch Dashboard</a>
+        <a href="register.html" class="btn btn-lg btn-outline-primary">Create Account</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="py-4 text-center small">
+    <div class="container">
+      © <span id="year">2025</span> AirQualityX · Built for Data Science Assessment
+    </div>
+  </footer>
+
+  <!-- Scripts - IMPORTANT: ORDER MATTERS! -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="utilities.js"></script>
+  <script>
+    // Simple dark mode toggle with utilities
+    document.addEventListener('DOMContentLoaded', function() {
+      const yearEl = document.getElementById('year');
+      if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+      const darkModeToggle = document.getElementById('dark-mode-toggle');
+      const body = document.body;
+      
+      // Load saved preference
+      const isDark = window.AQXUtils?.Storage.get('dark_mode', false);
+      if (isDark) body.classList.add('dark');
+      
+      if (darkModeToggle) {
+        darkModeToggle.addEventListener('click', function() {
+          body.classList.toggle('dark');
+          const nowDark = body.classList.contains('dark');
+          window.AQXUtils?.Storage.set('dark_mode', nowDark);
+          
+          if (window.AQXUtils?.Toast) {
+            window.AQXUtils.Toast.success(nowDark ? 'Dark mode enabled' : 'Light mode enabled', 2000);
+          }
+        });
+      }
+
+      // Track page view
+      if (window.AQXUtils?.Analytics) {
+        window.AQXUtils.Analytics.track('page_view', { page: 'home' });
+      }
+    });
+  </script>
+</body>
+</html>

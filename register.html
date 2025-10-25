@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Register — AirQualityX</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body class="auth-body">
+  <div class="auth-wrap container d-flex align-items-center justify-content-center">
+    <div class="auth-card card-glass p-4 shadow-sm" style="max-width:560px; width:100%;">
+      <div class="text-center mb-3">
+        <h3 class="mb-0">Create an account</h3>
+        <p class="small text-muted">Join to explore datasets, charts and run predictions</p>
+      </div>
+
+      <form id="register-form" class="needs-validation" novalidate>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">First name</label>
+            <input required name="fname" class="form-control form-input" placeholder="Shivam Pratap">
+            <div class="invalid-feedback">Required</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Last name</label>
+            <input required name="lname" class="form-control form-input" placeholder="Singh">
+            <div class="invalid-feedback">Required</div>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Email</label>
+            <input required type="email" name="email" class="form-control form-input" placeholder="you@example.com">
+            <div class="invalid-feedback">Enter a valid email</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Password</label>
+            <input required type="password" name="password" class="form-control form-input" minlength="6" placeholder="At least 6 characters">
+            <div class="invalid-feedback">At least 6 characters</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Confirm</label>
+            <input required type="password" name="confirm" class="form-control form-input" minlength="6" placeholder="Confirm password">
+            <div class="invalid-feedback">Passwords must match</div>
+          </div>
+        </div>
+
+        <div class="form-check mt-3">
+          <input class="form-check-input" type="checkbox" id="terms" required>
+          <label class="form-check-label small" for="terms">I agree to the <a href="#">terms & policies</a></label>
+          <div class="invalid-feedback">You must agree before submitting.</div>
+        </div>
+
+        <div class="mt-4 d-grid">
+          <button class="btn btn-primary btn-lg" type="submit">Create account</button>
+        </div>
+
+        <div class="text-center mt-3">
+          <small>Already a member? <a href="login.html">Sign in</a></small>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="scripts.js"></script>
+</body>
+</html>
